@@ -285,6 +285,15 @@ classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for 
 value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a
 property.
 
+=== camel-sql - onConsumeBatchComplete does not run when a row of the poll failed
+
+The SQL consumer no longer runs the `onConsumeBatchComplete` query when the exchange of a row of the poll failed, or was
+marked rollback only. The query cannot tell the rows apart, so a bulk query, such as
+`update orders set processed = true where processed = false` or `delete from projects`, also marked or deleted the rows
+that failed, and they were not consumed again. The consumer now logs a WARN, and the failed rows are consumed again by
+the next poll, together with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed
+them so that the query of the consumer no longer selects them).
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,
